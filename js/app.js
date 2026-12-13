@@ -96,6 +96,7 @@
       } catch (e) {}
     },
     gift: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, .15, "triangle", .05, i * .085)); },
+    type: () => beep(1050 + Math.random() * 500, .022, "square", .011),
     stamp: () => { beep(90, .26, "sine", .13); beep(150, .16, "triangle", .05, .03); },
     hug: () => { [440, 554, 659, 880].forEach((f, i) => beep(f, .22, "sine", .045, i * .11)); }
   };
@@ -353,6 +354,7 @@
 
     function tick() {
       el.textContent = full.slice(0, ++i);
+      if (i % 3 === 0) sfx.type();
       if (i < full.length) timer = setTimeout(tick, 16);
       else finish();
     }
@@ -640,9 +642,158 @@
     if (box) box.innerHTML = html;
   }
 
+  /* ---------- открытка на память ---------- */
+  async function saveCard() {
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+
+    const W = 1080, H = 1350;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+
+    g.fillStyle = "#FFF3E9";
+    g.fillRect(0, 0, W, H);
+
+    const px = 64, py = 64, pw = W - 128, ph = H - 128, r = 44;
+    g.save();
+    g.beginPath();
+    g.moveTo(px + r, py);
+    g.arcTo(px + pw, py, px + pw, py + ph, r);
+    g.arcTo(px + pw, py + ph, px, py + ph, r);
+    g.arcTo(px, py + ph, px, py, r);
+    g.arcTo(px, py, px + pw, py, r);
+    g.closePath();
+    g.fillStyle = "#FFFCF9";
+    g.fill();
+    g.restore();
+
+    g.setLineDash([14, 12]);
+    g.lineWidth = 3;
+    g.strokeStyle = "#FFD9C0";
+    g.strokeRect(px + 18, py + 18, pw - 36, ph - 36);
+    g.setLineDash([]);
+
+    /* шапка */
+    g.fillStyle = "#C9603F";
+    g.font = '800 24px "Nunito", sans-serif';
+    g.fillText("ДЕЛО", px + 56, py + 92);
+
+    g.fillStyle = "#4A3B33";
+    g.font = '700 58px "Comfortaa", sans-serif';
+    g.fillText("№ " + DAYS, px + 56, py + 162);
+
+    g.fillStyle = "#A08B7F";
+    g.font = '700 21px "Nunito", sans-serif';
+    g.fillText("закрыто · вещдоков " + Q.steps.length + " из " + Q.steps.length, px + 56, py + 202);
+
+    /* штамп */
+    const cx = W - 200, cy = py + 132;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(-0.2);
+    g.strokeStyle = "rgba(201,96,63,.85)";
+    g.lineWidth = 4;
+    g.beginPath(); g.arc(0, 0, 84, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "rgba(201,96,63,.9)";
+    g.textAlign = "center";
+    g.font = '900 17px "Nunito", sans-serif';
+    g.fillText("ДЕЛО", 0, -14);
+    g.fillText("ЗАКРЫТО", 0, 12);
+    g.font = '900 20px "Nunito", sans-serif';
+    g.fillText("✓", 0, 42);
+    g.restore();
+    g.textAlign = "left";
+
+    g.strokeStyle = "#F0DCCC";
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(px + 56, py + 238); g.lineTo(px + pw - 56, py + 238); g.stroke();
+
+    /* письмо */
+    const maxW = pw - 112;
+    g.fillStyle = "#5E4A3E";
+    g.font = '600 32px "Nunito", sans-serif';
+    const lineH = 47;
+    let y = py + 300;
+
+    const paras = Q.letter.join("\n\n").split("\n\n");
+    paras.forEach((par, pi) => {
+      let line = "";
+      par.split(" ").forEach((w) => {
+        const test = line ? line + " " + w : w;
+        if (g.measureText(test).width > maxW && line) {
+          g.fillText(line, px + 56, y);
+          y += lineH;
+          line = w;
+        } else {
+          line = test;
+        }
+      });
+      if (line) { g.fillText(line, px + 56, y); y += lineH; }
+      if (pi < paras.length - 1) y += 20;
+    });
+
+    /* ордера */
+    y += 26;
+    g.strokeStyle = "#F0DCCC";
+    g.beginPath(); g.moveTo(px + 56, y); g.lineTo(px + pw - 56, y); g.stroke();
+    y += 46;
+
+    g.fillStyle = "#B99C88";
+    g.font = '800 15px "Nunito", sans-serif';
+    g.fillText("ОРДЕРА НА ВЫПОЛНЕНИЕ", px + 56, y);
+    y += 40;
+
+    g.fillStyle = "#4A3B33";
+    g.font = '600 21px "Nunito", sans-serif';
+    const colW = (maxW - 30) / 2;
+    Q.coupons.forEach(([ico, txt], i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = px + 56 + col * (colW + 30);
+      const yy = y + row * 36;
+      g.fillStyle = "#C9603F";
+      g.font = '800 15px "Nunito", sans-serif';
+      g.fillText(String(i + 1).padStart(3, "0"), x, yy);
+      g.fillStyle = "#4A3B33";
+      g.font = '600 21px "Nunito", sans-serif';
+      g.fillText(txt, x + 36, yy);
+    });
+    y += Math.ceil(Q.coupons.length / 2) * 36 + 34;
+
+    /* подпись */
+    g.fillStyle = "#C9603F";
+    g.font = '700 34px "Comfortaa", sans-serif';
+    g.fillText(Q.config.name + ", спасибо, что ты есть", px + 56, y);
+    y += 40;
+    g.fillStyle = "#A08B7F";
+    g.font = '600 22px "Nunito", sans-serif';
+    g.fillText("это не ремонт — но тоже на всю жизнь", px + 56, y);
+
+    g.textAlign = "center";
+    g.fillStyle = "#B99C88";
+    g.font = '800 16px "Nunito", sans-serif';
+    g.fillText(DAYS + " ДНЯ · " + Q.steps.length + " ВЕЩДОКА · ВЕРДИКТ 11/10", W / 2, H - py - 92);
+    g.fillStyle = "#E07A5F";
+    g.font = '400 26px "Nunito", sans-serif';
+    g.fillText("♥   ♥   ♥", W / 2, H - py - 50);
+    g.textAlign = "left";
+
+    const url = cv.toDataURL("image/png");
+    $("#modalCard").style.maxWidth = "420px";
+    $("#modalCard").innerHTML = `
+      <h2 style="margin-bottom:4px">Дело сохранено</h2>
+      <p style="font-size:12px;color:#A08B7F;margin:0 0 10px">На iPhone — долгое нажатие на картинку → «Сохранить в Фото».</p>
+      <img src="${url}" alt="Открытка по делу" style="width:100%;border-radius:14px;border:1px solid #F0DCCC">
+      <a class="btn soft block" download="delo-52.png" href="${url}" style="text-decoration:none;margin-top:10px">скачать файлом</a>
+      <button class="btn soft block" id="closeModal" style="margin-top:8px">закрыть</button>`;
+    $("#modal").classList.add("show");
+    $("#closeModal").onclick = () => $("#modal").classList.remove("show");
+  }
+
   let typeTimer = null;
-  function typeLetter() {
-    const el = $("#type");
+  function typeLetter() {    const el = $("#type");
     if (!el) return;
     const text = Q.letter.join("\n\n");
     let i = 0;
@@ -678,13 +829,13 @@
         <div class="fullltr"><span class="tag">письмо целиком</span><span id="type"></span></div>
 
         <div class="center">
-          <p style="font-size:13px;color:var(--muted);margin:0">Купоны от мужа. Действуют бессрочно, обналичить можно даже в три ночи.</p>
+          <p style="font-size:13px;color:var(--muted);margin:0">Ордера на выполнение. Действуют бессрочно, исполняются даже в три ночи.</p>
         </div>
         <div class="coupons" id="coupons"></div>
 
         <div class="cert">
           <div class="dhead">
-            <span class="no">дело № ${DAYS}</span>
+            <span class="no" id="caseNo">дело № ${DAYS}</span>
             <span class="sec">совершенно секретно</span>
           </div>
           <div class="l"><span>Агент</span><b>${Q.config.name}</b></div>
@@ -695,6 +846,16 @@
           <div class="l"><span>Время</span><b>${time}</b></div>
           <div class="l"><span>Статус</span><b>раскрыто</b></div>
           <div class="l"><span>Вердикт</span><b>11 / 10</b></div>
+
+          <div class="merits">
+            <div class="mh">приметы подозреваемого</div>
+            <div class="l"><span>Рост</span><b>высокий</b></div>
+            <div class="l"><span>Особая примета</span><b>чемодан</b></div>
+            <div class="l"><span>Отсутствовал</span><b>${DAYS} дня</b></div>
+            <div class="l"><span>Склонен</span><b>к подаркам</b></div>
+            <div class="l"><span>Фото</span><b>засекречено</b></div>
+          </div>
+
           <div class="stamparea" id="stampArea">
             <div class="seal">место<br>для печати</div>
             <div class="stamp" id="stamp">ДЕЛО<br>ЗАКРЫТО<br>✓</div>
@@ -705,6 +866,7 @@
         <div class="badges" id="badges"></div>
 
         <button class="btn block" id="accept">Закрыть дело</button>
+        <button class="btn soft block" id="savecard" style="margin-top:10px">Сохранить дело</button>
         <button class="btn block" id="hug" style="margin-top:10px;background:linear-gradient(180deg,#F09A82,#E07A5F)">Обнять</button>
         <div class="center"><button class="btn soft small" id="complain" style="margin-top:10px">пожаловаться на куратора</button></div>
 
@@ -716,15 +878,19 @@
       </div>`;
 
     $("#coupons").innerHTML = Q.coupons.map(([ico, txt], i) =>
-      `<button class="coupon" data-i="${i}"><span class="cbody">${ico} ${txt}</span><span class="act">активировать</span></button>`
+      `<button class="coupon" data-i="${i}">
+        <span class="cnum">ордер № ${String(i + 1).padStart(3, "0")}</span>
+        <span class="cbody">${ico} ${txt}</span>
+        <span class="act">исполнить</span>
+      </button>`
     ).join("");
 
     [...document.querySelectorAll(".coupon")].forEach(c => {
       c.onclick = () => {
         if (c.classList.contains("used")) return;
         c.classList.add("used");
-        c.querySelector(".act").textContent = "✓ активировано";
-        toast("Купон активирован. Срок годности — всегда.", true);
+        c.querySelector(".act").textContent = "✓ исполнено";
+        toast("Ордер исполнен. Срок годности — всегда.", true);
         miniHearts(10);
       };
     });
@@ -739,6 +905,7 @@
       $("#stamp").classList.add("on");
       $("#stampArea").classList.add("done");
       sfx.stamp();
+      if (navigator.vibrate) navigator.vibrate(80);
       confetti();
       $("#thanks").textContent = S.giveups
         ? "дело закрыто ✓ (подсказок попросила: " + S.giveups + ")"
@@ -755,8 +922,30 @@
 
     $("#complain").onclick = () => toast("Жалоба приобщена к делу. Отклонена за неимением состава преступления.", true);
 
+    $("#savecard").onclick = saveCard;
+
+    let caseTaps = 0;
+    $("#caseNo").onclick = () => {
+      if (++caseTaps < 5) return;
+      S.secrets++;
+      save();
+      renderBadges();
+      sfx.gift();
+      $("#modalCard").style.maxWidth = "380px";
+      $("#modalCard").innerHTML = `
+        <span class="big">🕶</span>
+        <h2 style="margin-bottom:6px">Вне подозрений</h2>
+        <p style="font-size:14.5px;color:#6E5A4D">Мафиозник внутри тебя официально вне подозрений.<br>Дело прекращено за отсутствием состава преступления.</p>
+        <p style="font-size:10px;color:#B99C88;letter-spacing:.14em;text-transform:uppercase;margin:14px 0 0">агент фбр подтверждает</p>
+        <button class="btn soft block" id="closeModal">закрыть</button>`;
+      $("#modal").classList.add("show");
+      $("#closeModal").onclick = () => $("#modal").classList.remove("show");
+    };
+
     $("#fourth").onclick = () => {
       S.secrets++;
+      save();
+      renderBadges();
       $("#modalCard").innerHTML = `
         <span class="big">🤍</span>
         <h2 style="margin-bottom:6px">Четвёртый подарок</h2>
