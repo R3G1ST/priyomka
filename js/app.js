@@ -30,6 +30,7 @@
     patience: 100,
     startedAt: 0,
     doneAt: 0,
+    storySeen: false,
     done: false
   };
 
@@ -41,7 +42,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         step: S.step, attempts: S.attempts, hints: S.hints, giveups: S.giveups,
         spotMisses: S.spotMisses, secrets: S.secrets, patience: S.patience,
-        startedAt: S.startedAt, doneAt: S.doneAt, done: S.done
+        startedAt: S.startedAt, doneAt: S.doneAt, storySeen: S.storySeen, done: S.done
       }));
     } catch (e) {}
   }
@@ -263,9 +264,10 @@
       Object.assign(S, {
         step: 0, attempts: 0, wrongInStep: 0, hints: 0, giveups: 0,
         spotMisses: 0, secrets: 0, dodges: 0, dodgeStop: false,
-        patience: 100, startedAt: Date.now(), doneAt: 0, done: false
-      });      toast(Q.intro.startToast, true);
-      quiz();
+        patience: 100, startedAt: Date.now(), doneAt: 0, storySeen: false, done: false
+      });
+      toast(Q.intro.startToast, true);
+      story();
     };
 
     if ($("#resume")) $("#resume").onclick = () => {
@@ -279,9 +281,10 @@
         patience: typeof saved.patience === "number" ? saved.patience : 100,
         startedAt: saved.startedAt || Date.now(),
         doneAt: 0,
+        storySeen: saved.storySeen === true,
         done: false
       });
-      quiz();
+      if (S.storySeen) quiz(); else story();
     };
 
     if ($("#openFinale")) $("#openFinale").onclick = () => finale(true);
@@ -292,6 +295,56 @@
       S.done = false;
       intro();
     };
+  }
+
+  /* ---------- пролог ---------- */
+  function story() {
+    const st = Q.story;
+    if (!st) return quiz();
+
+    stopCounter();
+    renderDots(0);
+    $("#patience").classList.remove("show");
+    $("#patience").style.display = "none";
+    stage.classList.remove("long");
+
+    stage.innerHTML = `
+      <div class="card" id="storyCard">
+        <span class="eyebrow">${st.eyebrow || "пролог"}</span>
+        <h1>${st.title}</h1>
+        <div class="story-text" id="storyText"></div>
+        <div id="storyCta"></div>
+        <div class="giveup" id="storySkipWrap"><button id="storySkip">показать текст сразу</button></div>
+      </div>`;
+
+    const el = $("#storyText");
+    const full = st.lines.join("\n\n");
+    let i = 0;
+    let done = false;
+    let timer = null;
+
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      el.textContent = full;
+      $("#storySkipWrap").style.display = "none";
+      S.storySeen = true;
+      save();
+      $("#storyCta").innerHTML = `<button class="btn block" id="storyNext">${st.cta || "Дальше →"}</button>`;
+      $("#storyNext").onclick = () => quiz();
+    }
+
+    function tick() {
+      el.textContent = full.slice(0, ++i);
+      if (i < full.length) timer = setTimeout(tick, 16);
+      else finish();
+    }
+
+    tick();
+    el.onclick = finish;
+    $("#storySkip").onclick = finish;
+    mascot();
   }
 
   /* ---------- загадка ---------- */

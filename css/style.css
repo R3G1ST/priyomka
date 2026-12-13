@@ -120,6 +120,12 @@ p{font-size:15px;line-height:1.55;margin:0 0 10px}
 p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
 .center{text-align:center}
 
+.story-text{
+  font-size:15.5px;line-height:1.7;white-space:pre-line;
+  min-height:150px;cursor:pointer;
+}
+.story-text:empty{min-height:150px}
+
 /* ---------- счётчик ---------- */
 .counter{
   margin:6px 0 12px;padding:11px 14px;border-radius:16px;
