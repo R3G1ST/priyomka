@@ -695,7 +695,10 @@
           <div class="l"><span>Время</span><b>${time}</b></div>
           <div class="l"><span>Статус</span><b>раскрыто</b></div>
           <div class="l"><span>Вердикт</span><b>11 / 10</b></div>
-          <div class="stamp" id="stamp">ДЕЛО<br>ЗАКРЫТО<br>✓</div>
+          <div class="stamparea" id="stampArea">
+            <div class="seal">место<br>для печати</div>
+            <div class="stamp" id="stamp">ДЕЛО<br>ЗАКРЫТО<br>✓</div>
+          </div>
         </div>
 
         <div class="center" style="margin-top:14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800">ачивки</div>
@@ -734,6 +737,7 @@
 
     $("#accept").onclick = () => {
       $("#stamp").classList.add("on");
+      $("#stampArea").classList.add("done");
       sfx.stamp();
       confetti();
       $("#thanks").textContent = S.giveups
