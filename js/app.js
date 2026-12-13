@@ -31,6 +31,9 @@
     startedAt: 0,
     doneAt: 0,
     storySeen: false,
+    dossierSeen: false,
+    heartSecret: false,
+    orders: [],
     done: false
   };
 
@@ -47,7 +50,8 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         step: S.step, attempts: S.attempts, hints: S.hints, giveups: S.giveups,
         spotMisses: S.spotMisses, secrets: S.secrets, patience: S.patience,
-        startedAt: S.startedAt, doneAt: S.doneAt, storySeen: S.storySeen, done: S.done
+        startedAt: S.startedAt, doneAt: S.doneAt, storySeen: S.storySeen,
+        dossierSeen: S.dossierSeen, heartSecret: S.heartSecret, orders: S.orders, done: S.done
       }));
     } catch (e) {}
   }
@@ -242,6 +246,8 @@
       S.patience = typeof saved.patience === "number" ? saved.patience : 100;
       S.startedAt = saved.startedAt || 0;
       S.doneAt = saved.doneAt || 0;
+      S.heartSecret = saved.heartSecret === true;
+      S.orders = Array.isArray(saved.orders) ? saved.orders : [];
       S.done = true;
     }
 
@@ -281,7 +287,8 @@
       Object.assign(S, {
         step: 0, attempts: 0, wrongInStep: 0, hints: 0, giveups: 0,
         spotMisses: 0, secrets: 0, dodges: 0, dodgeStop: false,
-        patience: 100, startedAt: Date.now(), doneAt: 0, storySeen: false, done: false
+        patience: 100, startedAt: Date.now(), doneAt: 0,
+        storySeen: false, dossierSeen: false, heartSecret: false, orders: [], done: false
       });
       toast(Q.intro.startToast, true);
       story();
@@ -299,9 +306,14 @@
         startedAt: saved.startedAt || Date.now(),
         doneAt: 0,
         storySeen: saved.storySeen === true,
+        dossierSeen: saved.dossierSeen === true,
+        heartSecret: saved.heartSecret === true,
+        orders: Array.isArray(saved.orders) ? saved.orders : [],
         done: false
       });
-      if (S.storySeen) quiz(); else story();
+      if (!S.storySeen) story();
+      else if (!S.dossierSeen) dossier();
+      else quiz();
     };
 
     if ($("#openFinale")) $("#openFinale").onclick = () => finale(true);
@@ -349,7 +361,7 @@
       S.storySeen = true;
       save();
       $("#storyCta").innerHTML = `<button class="btn block" id="storyNext">${st.cta || "Дальше →"}</button>`;
-      $("#storyNext").onclick = () => quiz();
+      $("#storyNext").onclick = () => dossier();
     }
 
     function tick() {
@@ -363,6 +375,37 @@
     el.onclick = finish;
     $("#storySkip").onclick = finish;
     mascot();
+  }
+
+  /* ---------- личное дело агента ---------- */
+  function dossier() {
+    S.dossierSeen = true;
+    save();
+    stopCounter();
+    renderDots(0);
+    $("#patience").classList.remove("show");
+    stage.classList.remove("long");
+
+    stage.innerHTML = `
+      <div class="card">
+        <span class="eyebrow">личное дело</span>
+        <div class="agenthead">
+          <div class="avatar">❤️</div>
+          <div>
+            <div class="aname">${Q.config.name}</div>
+            <div class="acode">позывной «Солнце»</div>
+          </div>
+        </div>
+        <div class="lrow"><span>Рост</span><b>компактный, но влиятельный</b></div>
+        <div class="lrow"><span>Особая примета</span><b>мафиозник</b></div>
+        <div class="lrow"><span>Допуск</span><b>только к подаркам</b></div>
+        <div class="lrow"><span>Статус</span><b>в деле с самого начала</b></div>
+        <div class="lrow"><span>Склонность</span><b>находить всё</b></div>
+        <button class="btn block" id="agentNext">Открыть дело →</button>
+      </div>`;
+
+    mascot();
+    $("#agentNext").onclick = () => quiz();
   }
 
   /* ---------- загадка ---------- */
@@ -629,7 +672,8 @@
     const minutes = S.startedAt ? (Date.now() - S.startedAt) / 60000 : 99;
     const ctx = {
       attempts: S.attempts, hints: S.hints, giveups: S.giveups,
-      spotMisses: S.spotMisses, secrets: S.secrets, minutes: minutes
+      spotMisses: S.spotMisses, secrets: S.secrets, minutes: minutes,
+      heartSecret: S.heartSecret
     };
     const html = Q.achievements.map(a => {
       const ok = !!a.test(ctx);
@@ -822,7 +866,7 @@
       <div class="card finale">
         <div class="center">
           <span class="eyebrow">${Q.steps.length} из ${Q.steps.length} · я дома</span>
-          <span class="heart">❤️</span>
+          <span class="heart" id="bigHeart">❤️</span>
           <h1>${f.title}</h1>
         </div>
 
@@ -867,6 +911,7 @@
 
         <button class="btn block" id="accept">Закрыть дело</button>
         <button class="btn soft block" id="savecard" style="margin-top:10px">Сохранить дело</button>
+        <button class="btn soft block" id="share" style="margin-top:10px">Поделиться делом</button>
         <button class="btn block" id="hug" style="margin-top:10px;background:linear-gradient(180deg,#F09A82,#E07A5F)">Обнять</button>
         <div class="center"><button class="btn soft small" id="complain" style="margin-top:10px">пожаловаться на куратора</button></div>
 
@@ -877,17 +922,21 @@
         <div class="foot center" id="thanks" style="margin-top:8px"></div>
       </div>`;
 
-    $("#coupons").innerHTML = Q.coupons.map(([ico, txt], i) =>
-      `<button class="coupon" data-i="${i}">
+    $("#coupons").innerHTML = Q.coupons.map(([ico, txt], i) => {
+      const used = S.orders.includes(i);
+      return `<button class="coupon ${used ? "used" : ""}" data-i="${i}">
         <span class="cnum">ордер № ${String(i + 1).padStart(3, "0")}</span>
         <span class="cbody">${ico} ${txt}</span>
-        <span class="act">исполнить</span>
-      </button>`
-    ).join("");
+        <span class="act">${used ? "✓ исполнено" : "исполнить"}</span>
+      </button>`;
+    }).join("");
 
     [...document.querySelectorAll(".coupon")].forEach(c => {
       c.onclick = () => {
-        if (c.classList.contains("used")) return;
+        const i = Number(c.dataset.i);
+        if (S.orders.includes(i)) return;
+        S.orders.push(i);
+        save();
         c.classList.add("used");
         c.querySelector(".act").textContent = "✓ исполнено";
         toast("Ордер исполнен. Срок годности — всегда.", true);
@@ -923,6 +972,39 @@
     $("#complain").onclick = () => toast("Жалоба приобщена к делу. Отклонена за неимением состава преступления.", true);
 
     $("#savecard").onclick = saveCard;
+
+    $("#share").onclick = async () => {
+      const url = location.href.split("?")[0];
+      const data = { title: "Дело № 52", text: "Дело закрыто. Агент Лера справилась.", url };
+      try {
+        if (navigator.share) {
+          await navigator.share(data);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(url);
+          toast("Ссылка скопирована.", true);
+        } else {
+          toast(url, true);
+        }
+      } catch (e) {}
+    };
+
+    let heartTaps = 0;
+    $("#bigHeart").onclick = () => {
+      if (++heartTaps < 3) return;
+      S.heartSecret = true;
+      save();
+      renderBadges();
+      sfx.gift();
+      miniHearts(16);
+      $("#modalCard").style.maxWidth = "380px";
+      $("#modalCard").innerHTML = `
+        <span class="big">🎖</span>
+        <h2 style="margin-bottom:6px">Вне штата</h2>
+        <p style="font-size:14.5px;color:#6E5A4D">За особые заслуги перед куратором.<br>В штат не берём — слишком ценный кадр.</p>
+        <button class="btn soft block" id="closeModal">закрыть</button>`;
+      $("#modal").classList.add("show");
+      $("#closeModal").onclick = () => $("#modal").classList.remove("show");
+    };
 
     let caseTaps = 0;
     $("#caseNo").onclick = () => {

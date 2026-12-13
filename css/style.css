@@ -126,6 +126,23 @@ p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
 }
 .story-text:empty{min-height:150px}
 
+/* ---------- личное дело ---------- */
+.agenthead{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
+.avatar{
+  width:62px;height:62px;border-radius:50%;display:grid;place-items:center;
+  font-size:26px;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 30%,#FFE3D3,#F3C3AC);
+  box-shadow:0 10px 18px -10px rgba(201,96,63,.7);
+}
+.aname{font-family:'Comfortaa',ui-rounded,sans-serif;font-size:22px;font-weight:700;line-height:1.1}
+.acode{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra-deep);font-weight:800;margin-top:4px}
+.lrow{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:12.5px;padding:7px 0;border-bottom:1px dotted #F0DCCC;color:#7A6355;
+}
+.lrow:last-of-type{border-bottom:0}
+.lrow b{color:var(--ink);font-weight:700;text-align:right}
+
 /* ---------- счётчик ---------- */
 .counter{
   margin:6px 0 14px;padding:12px 16px;border-radius:16px;
@@ -269,7 +286,7 @@ p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
 }
 
 /* ---------- финал ---------- */
-.finale .heart{font-size:58px;line-height:1;display:block;margin-bottom:8px;animation:beat 1.6s ease-in-out infinite}
+.finale .heart{font-size:58px;line-height:1;display:block;margin-bottom:8px;animation:beat 1.6s ease-in-out infinite;cursor:pointer}
 @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
 
 .fullltr{

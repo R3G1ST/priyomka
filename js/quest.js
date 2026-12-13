@@ -137,6 +137,7 @@ window.QUEST = {
     { ico: "⚡", name: "Быстрая", note: "меньше пяти минут", test: s => s.minutes < 5 },
     { ico: "🕵️", name: "Агент месяца", note: "ни одной ошибки", test: s => s.attempts === 0 },
     { ico: "🗝", name: "Кладоискатель", note: "нашла секрет", test: s => s.secrets > 0 },
+    { ico: "🕶", name: "Вне штата", note: "вторая пасхалка", test: s => s.heartSecret },
     { ico: "🎁", name: "Дошла до конца", note: "это главное", test: () => true }
   ]
 };
