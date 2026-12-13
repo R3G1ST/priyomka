@@ -127,6 +127,15 @@
     setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, 3600);
   }
 
+  function plural(n, forms) {
+    const a = Math.abs(n) % 100;
+    const b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b === 1) return forms[0];
+    if (b >= 2 && b <= 4) return forms[1];
+    return forms[2];
+  }
+
   function sinceText() {
     const dep = new Date(Q.config.departed).getTime();
     const ret = new Date(Q.config.returned).getTime();
@@ -135,8 +144,9 @@
     const days = Math.floor(d / 86400000);
     const h = Math.floor(d % 86400000 / 3600000);
     const m = Math.floor(d % 3600000 / 60000);
-    if (Date.now() >= ret) return days + " дней";
-    return days + " дней " + h + " ч " + m + " мин";
+    const dayTxt = days + " " + plural(days, ["день", "дня", "дней"]);
+    if (Date.now() >= ret) return dayTxt;
+    return dayTxt + " " + h + " ч " + m + " мин";
   }
 
   let counterTimer = null;
@@ -246,7 +256,6 @@
         <span class="eyebrow">${Q.intro.eyebrow}</span>
         <h1>${Q.intro.title}</h1>
         <div class="counter"><span class="t">без тебя</span><span class="n" id="since">${sinceText()}</span></div>
-        <p class="dim" style="margin-top:-6px">${Q.config.datesLine}</p>
         <p>${Q.intro.lede}</p>
         <p class="dim">${Q.intro.rules}</p>
         ${finished ? `<p class="dim" style="margin-top:8px">Похоже, ты уже дошла до конца. Можно открыть финал или пройти заново — с самого начала.</p>` : ""}

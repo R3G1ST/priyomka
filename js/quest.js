@@ -9,7 +9,6 @@ window.QUEST = {
     name: "Лера",
     departed: "2026-10-23T00:00:00",
     returned: "2026-12-14T00:00:00",
-    datesLine: "23 октября — 14 декабря",
     saveKey: "priyomka"
   },
 
