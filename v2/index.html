@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#FFF3E9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<title>Приёмка квартиры</title>
+</head>
+<body>
+
+<div class="hearts" aria-hidden="true">
+  <span>♥</span><span>♡</span><span>♥</span><span>♥</span>
+  <span>♡</span><span>♥</span><span>♡</span><span>♥</span>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="dots" id="dots"></div>
+    <button class="ghost" id="mute" title="звук">🔊</button>
+  </div>
+
+  <div class="patience" id="patience">
+    <div class="row">
+      <span class="lbl">нервы мужа</span>
+      <span class="state" id="pstate">железные</span>
+    </div>
+    <div class="bar" id="pbar"><i id="pfill"></i></div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+</div>
+
+<div id="toasts"></div>
+<div id="fx"></div>
+<div class="modal" id="modal"><div class="modal-card" id="modalCard"></div></div>
+
+<script src="js/quest.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>

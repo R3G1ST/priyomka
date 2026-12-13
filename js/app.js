@@ -9,7 +9,7 @@
   const stage = $("#stage");
   const dots = $("#dots");
   const fx = $("#fx");
-  const SAVE_KEY = "priyomka-v1";
+  const SAVE_KEY = (Q.config && Q.config.saveKey) || "priyomka-v1";
   const SOUND_KEY = "priyomka-sound";
 
   const DAYS = Math.max(0, Math.round(
