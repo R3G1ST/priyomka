@@ -37,6 +37,11 @@
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { saved = null; }
 
+  /* ?reset — принудительно начать с чистого листа */
+  try {
+    if (new URLSearchParams(location.search).has("reset")) { clearSave(); saved = null; }
+  } catch (e) {}
+
   function save() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -244,10 +249,12 @@
         <p class="dim" style="margin-top:-6px">${Q.config.datesLine}</p>
         <p>${Q.intro.lede}</p>
         <p class="dim">${Q.intro.rules}</p>
-        ${finished ? `<button class="btn block" id="openFinale">Открыть финал</button>` : ""}
-        ${resume ? `<button class="btn block" id="resume">Продолжить · шаг ${saved.step + 1}</button>` : ""}
-        ${finished ? "" : `<button class="btn ${resume ? "soft" : ""} block" id="start">${resume ? "Начать заново" : "Начать"}</button>`}
-        ${resume || finished ? `<div class="resume-note"><button class="ghost" id="wipe">сбросить и пройти сначала</button></div>` : ""}
+        ${finished ? `<p class="dim" style="margin-top:8px">Похоже, ты уже дошла до конца. Можно открыть финал или пройти заново — с самого начала.</p>` : ""}
+        ${finished ? `<button class="btn block" id="start">Пройти заново</button>
+                     <button class="btn soft block" id="openFinale" style="margin-top:10px">Открыть финал</button>` : ""}
+        ${!finished && resume ? `<button class="btn block" id="resume">Продолжить · шаг ${saved.step + 1}</button>
+                     <button class="btn soft block" id="start" style="margin-top:10px">Начать заново</button>` : ""}
+        ${!finished && !resume ? `<button class="btn block" id="start">Начать</button>` : ""}
       </div>`;
 
     startCounter();
