@@ -825,15 +825,35 @@
     g.textAlign = "left";
 
     const url = cv.toDataURL("image/png");
+
+    let file = null;
+    try {
+      const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+      if (blob) file = new File([blob], "delo-52.png", { type: "image/png" });
+    } catch (e) {}
+    const canShareFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+
     $("#modalCard").style.maxWidth = "420px";
     $("#modalCard").innerHTML = `
-      <h2 style="margin-bottom:4px">Дело сохранено</h2>
-      <p style="font-size:12px;color:#A08B7F;margin:0 0 10px">На iPhone — долгое нажатие на картинку → «Сохранить в Фото».</p>
+      <h2 style="margin-bottom:4px">Дело готово</h2>
       <img src="${url}" alt="Открытка по делу" style="width:100%;border-radius:14px;border:1px solid #F0DCCC">
-      <a class="btn soft block" download="delo-52.png" href="${url}" style="text-decoration:none;margin-top:10px">скачать файлом</a>
+      <p style="font-size:12px;color:#A08B7F;margin:10px 0 0">${canShareFiles
+        ? "Нажми «Сохранить в Фото» и выбери в меню «Сохранить изображение»."
+        : "Долгое нажатие на картинку → «Сохранить в Фото»."}</p>
+      ${canShareFiles ? `<button class="btn block" id="savePhoto" style="margin-top:10px">Сохранить в Фото</button>` : ""}
+      <a class="btn soft block" download="delo-52.png" href="${url}" style="text-decoration:none;margin-top:8px">скачать файлом</a>
       <button class="btn soft block" id="closeModal" style="margin-top:8px">закрыть</button>`;
+
     $("#modal").classList.add("show");
     $("#closeModal").onclick = () => $("#modal").classList.remove("show");
+
+    if (canShareFiles) {
+      $("#savePhoto").onclick = async () => {
+        try {
+          await navigator.share({ files: [file], title: "Дело № 52", text: "Дело закрыто. Агент Лера справилась." });
+        } catch (e) {}
+      };
+    }
   }
 
   let typeTimer = null;
@@ -910,7 +930,7 @@
         <div class="badges" id="badges"></div>
 
         <button class="btn block" id="accept">Закрыть дело</button>
-        <button class="btn soft block" id="savecard" style="margin-top:10px">Сохранить дело</button>
+        <button class="btn soft block" id="savecard" style="margin-top:10px">Сохранить в Фото</button>
         <button class="btn soft block" id="share" style="margin-top:10px">Поделиться делом</button>
         <button class="btn block" id="hug" style="margin-top:10px;background:linear-gradient(180deg,#F09A82,#E07A5F)">Обнять</button>
         <div class="center"><button class="btn soft small" id="complain" style="margin-top:10px">пожаловаться на куратора</button></div>
