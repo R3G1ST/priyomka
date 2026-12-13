@@ -683,23 +683,27 @@
         <div class="coupons" id="coupons"></div>
 
         <div class="cert">
-          <div class="h">акт приёмки квартиры</div>
-          <div class="l"><span>Заказчик</span><b>${Q.config.name}</b></div>
-          <div class="l"><span>Исполнитель</span><b>муж</b></div>
-          <div class="l"><span>Подарков выдано</span><b>${Q.steps.length} из ${Q.steps.length}</b></div>
-          <div class="l"><span>Без тебя</span><b>${DAYS} дня</b></div>
+          <div class="dhead">
+            <span class="no">дело № ${DAYS}</span>
+            <span class="sec">совершенно секретно</span>
+          </div>
+          <div class="l"><span>Агент</span><b>${Q.config.name}</b></div>
+          <div class="l"><span>Куратор</span><b>муж</b></div>
+          <div class="l"><span>Вещдоков изъято</span><b>${Q.steps.length} из ${Q.steps.length}</b></div>
+          <div class="l"><span>Длительность операции</span><b>${DAYS} дня</b></div>
           <div class="l"><span>Попыток</span><b>${S.attempts || "с первого раза"}</b></div>
           <div class="l"><span>Время</span><b>${time}</b></div>
+          <div class="l"><span>Статус</span><b>раскрыто</b></div>
           <div class="l"><span>Вердикт</span><b>11 / 10</b></div>
-          <div class="stamp" id="stamp">ОТК<br>ЛЮБОВЬ<br>✓</div>
+          <div class="stamp" id="stamp">ДЕЛО<br>ЗАКРЫТО<br>✓</div>
         </div>
 
         <div class="center" style="margin-top:14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800">ачивки</div>
         <div class="badges" id="badges"></div>
 
-        <button class="btn block" id="accept">Поставить печать</button>
+        <button class="btn block" id="accept">Закрыть дело</button>
         <button class="btn block" id="hug" style="margin-top:10px;background:linear-gradient(180deg,#F09A82,#E07A5F)">Обнять</button>
-        <div class="center"><button class="btn soft small" id="complain" style="margin-top:10px">пожаловаться на заказчика</button></div>
+        <div class="center"><button class="btn soft small" id="complain" style="margin-top:10px">пожаловаться на куратора</button></div>
 
         <div class="secret center"><button id="fourth">а четвёртый подарок?</button></div>
 
@@ -733,9 +737,9 @@
       sfx.stamp();
       confetti();
       $("#thanks").textContent = S.giveups
-        ? "принято ✓ (подсказок попросила: " + S.giveups + ")"
-        : "принято ✓";
-      $("#accept").textContent = "Печать поставлена ✓";
+        ? "дело закрыто ✓ (подсказок попросила: " + S.giveups + ")"
+        : "дело закрыто ✓";
+      $("#accept").textContent = "Дело закрыто ✓";
     };
 
     $("#hug").onclick = () => {
@@ -745,7 +749,7 @@
       toast("Это и есть четвёртый подарок.", true);
     };
 
-    $("#complain").onclick = () => toast("Жалоба отклонена. Исполнитель считает, что всё идеально.", true);
+    $("#complain").onclick = () => toast("Жалоба приобщена к делу. Отклонена за неимением состава преступления.", true);
 
     $("#fourth").onclick = () => {
       S.secrets++;

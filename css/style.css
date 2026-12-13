@@ -304,6 +304,19 @@ p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
   font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra-deep);
   font-weight:800;text-align:center;margin-bottom:10px;
 }
+.cert .dhead{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #F4E1D3;
+}
+.cert .dhead .no{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--terra-deep);font-weight:900;
+}
+.cert .dhead .sec{
+  font-size:8px;letter-spacing:.16em;text-transform:uppercase;
+  color:#B85450;border:1.5px solid #E7BCB8;border-radius:6px;
+  padding:3px 7px;font-weight:900;transform:rotate(-2deg);white-space:nowrap;
+}
 .cert .l{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px dotted #F0DCCC;color:#7A6355}
 .cert .l:last-child{border:0}
 .cert .l b{color:var(--ink);font-weight:700;text-align:right}
