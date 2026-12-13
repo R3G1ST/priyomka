@@ -322,7 +322,7 @@ p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
 .cert .l b{color:var(--ink);font-weight:700;text-align:right}
 .stamparea{position:relative;display:flex;justify-content:flex-end;margin-top:12px;height:88px}
 .seal{
-  width:88px;height:88px;border:2px dashed #E8D3C4;border-radius:50%;
+  width:80px;height:80px;margin-right:14px;border:2px dashed #E8D3C4;border-radius:50%;
   display:grid;place-items:center;text-align:center;
   font-size:8px;letter-spacing:.12em;text-transform:uppercase;
   color:#C9B2A3;line-height:1.35;font-weight:700;
@@ -330,9 +330,9 @@ p.dim{color:var(--muted);font-size:13.5px;line-height:1.5}
 }
 .stamparea.done .seal{opacity:0}
 .stamp{
-  position:absolute;right:2px;top:0;width:88px;height:88px;border-radius:50%;
+  position:absolute;right:14px;top:2px;width:80px;height:80px;border-radius:50%;
   border:3px double #C9603F;color:#C9603F;display:grid;place-items:center;text-align:center;
-  font-size:8.5px;font-weight:900;letter-spacing:.1em;line-height:1.3;
+  font-size:8.5px;font-weight:900;letter-spacing:.09em;line-height:1.3;
   transform:rotate(-14deg) scale(.3);opacity:0;pointer-events:none;background:rgba(255,255,255,.55);
 }
 .stamp.on{animation:stampIn .55s cubic-bezier(.2,.9,.3,1.5) forwards}
